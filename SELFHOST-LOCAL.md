@@ -184,3 +184,12 @@ Sessions refer to absolute `working_directory` paths from the original machine; 
 Task artifacts live in `<project>/.humanlayer/tasks/<slug>/` (real files; new tasks start as symlinks into `~/.humanlayer/riptide/artifacts/<id>`). Many repos ignore that folder
 (`.gitignore` line `.humanlayer/tasks/`). To version/share them, remove that line (or add `!.humanlayer/tasks/`) in the repo, replace any symlink with a real copy
 (`rm l && cp -R "$(readlink l)" l`), then `git add .humanlayer/tasks && git commit`. Check the repo is private first: artifacts can contain internal plans. The database copy is the app's source of truth; the files are a snapshot unless the daemon re-syncs them.
+
+## 18. Codex login workaround
+The daemon's Codex probe reads `~/.fold/auth.json` (override: `FOLD_AUTH_PATH`), not `~/.codex/auth.json`, and this build shows no "Sign in to ChatGPT" card.
+Workaround tried 2026-12-03: `mkdir -p ~/.fold && cp ~/.codex/auth.json ~/.fold/auth.json && chmod 600 ~/.fold/auth.json`, then reopen the app. Copy, don't symlink: a refreshed token in one file may invalidate the other. Unverified whether the format matches; the "Claude Code / Codex" status labels in Settings are unreliable either way.
+
+## 19. Message for a collaborator (shutdown checklist)
+1. Before the cloud is gone (it is read-only/deleted soon; data deleted end of Dec): `bunx @humanlayer/cli@latest login`, pick the org, run `selfhost/export-cloud.py <OrgName>` (§13). Do it per org, binaries within minutes.
+2. Files that were saved into project repos are in git: pull the repo (artifacts are under `.humanlayer/tasks/`).
+3. To view threads/artifacts in the UI: set up the local stack (§0-§5, §8-§10), open the app, import with the three scripts in §13 step 2.
