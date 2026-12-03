@@ -193,3 +193,18 @@ Workaround tried 2026-12-03: `mkdir -p ~/.fold && cp ~/.codex/auth.json ~/.fold/
 1. Before the cloud is gone (it is read-only/deleted soon; data deleted end of Dec): `bunx @humanlayer/cli@latest login`, pick the org, run `selfhost/export-cloud.py <OrgName>` (§13). Do it per org, binaries within minutes.
 2. Files that were saved into project repos are in git: pull the repo (artifacts are under `.humanlayer/tasks/`).
 3. To view threads/artifacts in the UI: set up the local stack (§0-§5, §8-§10), open the app, import with the three scripts in §13 step 2.
+
+## 20. Collaborating asynchronously through git (two people, two local stacks)
+There is no shared server any more. Git carries the **files**; each person's app has its own database.
+1. **Make sure artifacts are tracked.** Remove any `.humanlayer/tasks/` line from the project's `.gitignore` (or use `.humanlayer/*` + `!.humanlayer/tasks/`). Commit only `.humanlayer/tasks/`; never `.env`. Do not do this in public repos.
+2. **Share artifacts:** commit/push `<project>/.humanlayer/tasks/<task-slug>/` files; the other person pulls. Pull before editing the same file to avoid merge conflicts; consider one file per author.
+3. **Share a thread:** `selfhost/hl-thread <session-or-task id|url> --out <repo>/threads/<name>.md`, commit the Markdown. (Conversation history does NOT travel through git on its own; threads/tasks live only in each local database.)
+4. **Share a whole task with its threads:** one person exports it (§13) and sends the export folder; the other imports it (§13 step 2).
+5. Sessions store absolute working-directory paths from the author's machine; set the task's directory to your own clone.
+**Do not assume the app syncs git-pulled files into its database or writes edits back.** See the test results below.
+
+### Artifact sync test (2026-12-03, local stack, task "Test", no session running)
+- Plain file dropped into `~/.humanlayer/riptide/artifacts/<task-id>/` -> NOT picked up into the database after 25 s (no file watcher).
+- Row inserted into the `artifacts` table -> NOT written to disk after 25 s (the daemon's "disk writer" only runs for tasks with an active sync context, i.e. while a session for that task is running).
+- Source reading (`apps/riptide-daemon/src/lib/sync-service.ts`, `agents/claudecode/hooks/artifact-*-sync-hook.ts`): disk -> DB happens only when a Claude Code session writes/edits an artifact path (tool hook); DB -> disk happens through the disk-writer subscription while a task context is open.
+- NOT yet tested: edit an artifact in the app UI while a session is open and check that the file changes; have an agent write a file in the task folder and check that it appears in the app. See the log to-do list.
