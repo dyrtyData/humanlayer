@@ -74,3 +74,18 @@ git checkout main && git merge --ff-only upstream/main && git push origin main  
 git checkout local-selfhost-fixes && git rebase main                              # re-apply our fixes on top
 ```
 Keep local-only changes on `local-selfhost-fixes` (or a branch off it), never on `main`.
+
+## 8. WorkOS: JWT template (required — this is what made org selection loop)
+The API reads your internal org id from a custom token claim `internal_org_id` (`apps/riptide-api/src/auth/jwt-validator.ts`).
+WorkOS only adds it if the environment has a JWT template. Without it every org-scoped call returns 403
+`ORGANIZATION_REQUIRED` ("Please select an organization to continue") and the sync proxy returns 401.
+The API already stores `internal_org_id` in the WorkOS org metadata when it creates an org. Set the template once per WorkOS environment
+(dashboard → Authentication → Sessions → JWT template, or the API):
+```bash
+curl -X PUT https://api.workos.com/user_management/jwt_template \
+  -H "Authorization: Bearer $WORKOS_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"content":"{\"internal_org_id\": \"{{ organization.metadata.internal_org_id }}\"}"}'
+```
+(WorkOS rejects the `| json` filter here; the value must be quoted.) Orgs created before the template existed work after a fresh sign-in.
+
+Also set in the WorkOS dashboard → Redirects: **App homepage URL** = `https://app.main.localhost` — otherwise "Sign out" lands on `error.workos.com/.../app-homepage-url-not-found`.
