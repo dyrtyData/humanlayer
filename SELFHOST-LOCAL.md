@@ -208,3 +208,9 @@ There is no shared server any more. Git carries the **files**; each person's app
 - Row inserted into the `artifacts` table -> NOT written to disk after 25 s (the daemon's "disk writer" only runs for tasks with an active sync context, i.e. while a session for that task is running).
 - Source reading (`apps/riptide-daemon/src/lib/sync-service.ts`, `agents/claudecode/hooks/artifact-*-sync-hook.ts`): disk -> DB happens only when a Claude Code session writes/edits an artifact path (tool hook); DB -> disk happens through the disk-writer subscription while a task context is open.
 - NOT yet tested: edit an artifact in the app UI while a session is open and check that the file changes; have an agent write a file in the task folder and check that it appears in the app. See the log to-do list.
+
+## 21. Codex login: result
+After the `~/.fold/auth.json` copy (§18) Codex works in the app with a ChatGPT login (verified 2026-12-03: GPT-6 Luna answered). `gpt-5.4-mini` is rejected for ChatGPT-account logins ("model not supported when using Codex with a ChatGPT account"); pick another model from the picker. Reopening the app was not needed.
+
+## 22. Optional: automatic artifact commits
+`selfhost/artifacts-git-sync.sh` (dry run by default; `--apply` to act) pulls and then commits/pushes only `.humanlayer/tasks` for the PRIVATE repos listed in `~/.humanlayer/artifact-repos.txt`. It skips repos that are not confirmed private. Run it by hand, or from a launchd/cron job if you want it automatic.
