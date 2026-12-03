@@ -114,3 +114,6 @@ packages/ai/eval-results-agentic/
 .humanlayer/workspace.local.json
 REACT_DOCTOR_ISSUES.json
 .shadow/
+
+# written by a local post-commit hook; not part of the repo
+graphify-out/
