@@ -58,14 +58,15 @@ caddy trust            # once, in your own terminal, while Caddy is up
 pkill -f 'riptide:headless'; pkill -f 'turbo run dev'                              # stop
 docker compose -p devstk-main down                                                  # stop containers (volumes kept)
 ```
-Desktop app (Electron, also starts its own daemon): `bun --bun run riptide:electron` — not yet verified here.
+Desktop app (Electron, also starts its own daemon): `selfhost/start-stack.sh` (verified working; see §9-§10).
 
-## 6. Open issues (as of this writing)
-- After creating an org, picking it on `/auth/organizations/select` does not stick: UI loops back with
-  "Please select an organization to continue"; API log shows `Missing authorization header` and the client logs 401s.
-  WorkOS side is fine (user is an active `admin` member). Needs browser-console debugging of `switchOrganization`
-  (`apps/riptide-ui/src/routes/_app/auth/organizations/select.tsx`).
+## 6. Known issues
+- The org-selection loop is fixed by the WorkOS JWT template (§8).
 - Integrations (Slack, GitHub, Jira, Linear, Resend, Stripe) are intentionally "not set up" — supported since PR #1179.
+- The Electron window sometimes opens at `http://localhost:3000` (ERR_CONNECTION_REFUSED) when started through `start-stack.sh`; the stack is up, only the window is missing.
+  Workaround: `cd apps/riptide-electron && (set -a; source <(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' ../../.env); set +a; ./node_modules/.bin/electron --remote-debugging-port=9222 .)`
+- Old sessions cannot be *resumed* ("No conversation found with session id ...") because Claude Code's local transcript files are gone. History is fully readable; start a new session to continue.
+- Settings > Coding agent sign-in may show Claude "FAILED" although tasks run fine (separate/stale probe).
 
 ## 7. Keeping the fork in sync with upstream
 ```bash
@@ -121,3 +122,46 @@ the agent itself runs through the host's Claude Code login (subscription). Do NO
 
 ## 12. Codex
 The Codex model probe reads its own login (`~/.fold/auth.json`, or `FOLD_AUTH_PATH`), not `~/.codex/auth.json`. Without it: `CodexModelProbeError not_logged_in`.
+
+## 13. Back up your HumanLayer Cloud data and import it into the local app
+HumanLayer Cloud shut down on 2026-12-04. **Anyone who still needs their cloud tasks/threads/artifacts must export them while the cloud is up** (each person from their own account;
+tasks shared with you are included if you are a member of that org). All scripts are in `selfhost/` (they worked for us on 2026-12-03; treat as best-effort).
+
+1. Export (per organization; the CLI login is a browser device flow, pick the org at the prompt):
+   ```bash
+   echo 1 | bunx @humanlayer/cli@latest login        # 1 = first org in the list; repeat per org. Approve the link in a browser signed in as the right account.
+   python3 selfhost/export-cloud.py MyOrgName         # -> ~/.humanlayer/cloud-export/MyOrgName/{tasks,sessions}.json, events/, artifacts/, artifacts_binary/
+   ```
+   Binary artifacts (images/PDFs) are only returned as **presigned URLs that expire in minutes**; the script downloads them immediately into `artifacts_binary/`.
+   Known CLI quirk: a page of `sessions list` can fail "Output validation failed"; sessions on that page are missing. Recover the session id from
+   `bunx @humanlayer/cli@latest api sync conversation-events --task-id <task>` and fetch it with `api sessions events list --session-id <id>`.
+2. Import into the local stack (needs the containers from §3 and `.env` from §2/§9; it autodetects org/user/host, override with `HL_ORG`, `HL_USER`, `HL_HOST`):
+   ```bash
+   E=~/.humanlayer/cloud-export/MyOrgName
+   python3 selfhost/import-cloud-export.py $E all                # tasks, sessions (incl. task-less ones), conversation events, ACL rows
+   python3 selfhost/import-artifacts.py $E                       # text artifacts (plans, docs) + version 1
+   python3 selfhost/import-binary-artifacts.py $E                # binary artifacts -> MinIO bucket riptide-artifacts + DB rows
+   ```
+   Pass a comma-separated list of task ids instead of `all` to import selectively. The scripts are idempotent (`on conflict do nothing`).
+   What the importer does: rewrites organization/owner to the local ones, nulls project/team/workspace ids, marks running sessions `interrupted`,
+   and **adds a `task_organization_acl` row per task — without it the app cannot see the task**. Then reload the window (Cmd+R).
+   Not imported: projects, comments, members. Imported sessions are history only (see §6 about resuming).
+3. Keep the export folder: it is the only copy of your cloud data (copy it to external storage; FAT32 drives cannot hold files > 4 GiB).
+
+## 14. Sharing a task with someone else so they can run the same thing (example: a shared "ESR durability" task)
+Each person runs their own local stack; there is no shared cloud anymore. To get the same task + threads + artifacts on a second machine:
+1. They follow §0-§5, §8-§10 (own WorkOS staging project, own `.env`, own org) — **or** you hand them your exported folder.
+2. If they have a HumanLayer Cloud account that is a member of the org, they export it themselves (§13) **before the cloud is deleted (end of December 2026)**.
+3. Otherwise copy the export folder (`tasks.json`, `sessions.json`, `events/`, `artifacts/`, `artifacts_binary/`) from the exporting machine and run the three import scripts (§13 step 2). Use the task id list to import only the shared task.
+4. For an AI agent doing this: read this file top to bottom, verify each section's "success looks like" line, and do not commit `.env` or `keys/`.
+Sessions refer to absolute `working_directory` paths from the original machine; the collaborator will need to point the task's default directory at their own clone.
+
+## 15. Where things live (for humans and agents)
+| What | Where |
+|---|---|
+| Stack + app launcher | `selfhost/start-stack.sh` |
+| Cloud export / import scripts | `selfhost/*.py` |
+| Local DB | container `devstk-main-postgres-1`, db `electric` (`docker exec -i devstk-main-postgres-1 psql -U postgres -d electric`) |
+| Local file storage (binary artifacts) | MinIO container `devstk-main-minio-1`, bucket `riptide-artifacts` |
+| Daemon DB / logs / task artifact folders | `~/.humanlayer/daemon.db`, `~/.humanlayer/logs`, `~/.humanlayer/riptide/artifacts/<id>` (symlinked from `<project>/.humanlayer/tasks/<slug>`) |
+| Task artifacts as plain files in a project | the symlinks above point at local files, they do not depend on the cloud; copy them into real folders if you move `~/.humanlayer` |

@@ -1,3 +1,5 @@
+> **Self-hosting after the HumanLayer Cloud shutdown:** see [`SELFHOST-LOCAL.md`](./SELFHOST-LOCAL.md) (local single-user runbook, cloud-data export/import, launcher in `selfhost/`).
+
 # HumanLayer
 
 HumanLayer runs coding agents (Claude Code, Codex, OpenCode, Pi) on your machines and lets your team steer them from one place: tasks, sessions, plans, and reviews, synced between a desktop app, a web app, and a daemon on each host.
