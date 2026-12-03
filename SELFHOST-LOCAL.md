@@ -114,6 +114,10 @@ Never start the stack from inside a Claude Code / Codex session shell: the daemo
 and the API may pick up stray provider keys. Use a script that unsets those and exports `.env` (example: `~/.humanlayer/start-stack.sh` — `unset` all `^(CLAUDE|ANTHROPIC|OPENAI)*` vars, `source .env`, `exec bun --bun run riptide:electron`),
 ideally from a normal Terminal.app window or launchd.
 
-## 11. Task creation "spins" at "Waiting for a task title"
-The composer waits for an AI-generated title. The API tries Anthropic (`ANTHROPIC_API_KEY`, alias haiku) and falls back to OpenAI. With neither key working the task never starts.
-Add a working `ANTHROPIC_API_KEY` to `.env` (`echo "ANTHROPIC_API_KEY=..." >> .env`, never commit) and restart.
+## 11. Task title / no API key
+The launcher requires a task title (inline editable field next to the task name). The API normally generates it with Anthropic haiku (fallback OpenAI).
+On this branch `apps/riptide-api/src/orpc/api/ai/generate-title.ts` falls back to the first 60 chars of the prompt when no key works, so no API key is needed;
+the agent itself runs through the host's Claude Code login (subscription). Do NOT put `ANTHROPIC_API_KEY` in `.env` unless you want API billing.
+
+## 12. Codex
+The Codex model probe reads its own login (`~/.fold/auth.json`, or `FOLD_AUTH_PATH`), not `~/.codex/auth.json`. Without it: `CodexModelProbeError not_logged_in`.
