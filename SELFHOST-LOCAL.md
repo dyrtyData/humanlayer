@@ -159,9 +159,16 @@ Sessions refer to absolute `working_directory` paths from the original machine; 
 ## 15. Where things live (for humans and agents)
 | What | Where |
 |---|---|
-| Stack + app launcher | `selfhost/start-stack.sh` |
+| Open like an app | `~/Applications/HumanLayer Local.app` (created by `selfhost/make-app.sh`; runs `selfhost/run-app.sh`: starts Docker + containers + services + daemon + window; closing the window stops everything; log `~/.humanlayer/logs/app-launcher.log`) |
+| Terminal launcher / stop | `selfhost/start-stack.sh` (foreground) / `selfhost/stop-stack.sh` |
+| Read a thread/task as Markdown (for agents) | `selfhost/hl-thread <url-or-id>` (see skill `local-humanlayer-metadata`) |
 | Cloud export / import scripts | `selfhost/*.py` |
 | Local DB | container `devstk-main-postgres-1`, db `electric` (`docker exec -i devstk-main-postgres-1 psql -U postgres -d electric`) |
 | Local file storage (binary artifacts) | MinIO container `devstk-main-minio-1`, bucket `riptide-artifacts` |
 | Daemon DB / logs / task artifact folders | `~/.humanlayer/daemon.db`, `~/.humanlayer/logs`, `~/.humanlayer/riptide/artifacts/<id>` (symlinked from `<project>/.humanlayer/tasks/<slug>`) |
 | Task artifacts as plain files in a project | the symlinks above point at local files, they do not depend on the cloud; copy them into real folders if you move `~/.humanlayer` |
+
+## 16. Gotchas fixed while building the launcher
+- macOS ships bash 3.2: `source <(grep ... .env)` silently loads NOTHING in a bash script (works in zsh). That is why Electron fell back to `http://localhost:3000`
+  (the daemon/API still worked because their dev scripts use `bun --env-file`). Scripts here load `.env` with a `while read` loop instead.
+- Stop scripts must kill by working directory: the API/daemon run as `bun ... src/index.ts` with relative paths, so `pkill -f <repo path>` misses them and leaves ports (e.g. API 60159) busy.

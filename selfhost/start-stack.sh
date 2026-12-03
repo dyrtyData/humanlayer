@@ -19,5 +19,8 @@ for i in $(seq 1 60); do docker exec devstk-main-postgres-1 pg_isready -U postgr
 
 # 3) Clean env + .env, then the app
 for v in $(env | grep -oE '^(CLAUDE|ANTHROPIC|OPENAI)[A-Za-z0-9_]*'); do unset "$v"; done
-set -a; source <(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env); set +a
+# load .env into the environment (macOS bash 3.2 cannot `source <(...)`; this works everywhere)
+_envtmp="$(mktemp)"; grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env > "$_envtmp"
+while IFS= read -r _l; do _k="${_l%%=*}"; _v="${_l#*=}"; _v="${_v%\"}"; _v="${_v#\"}"; _v="${_v%\'}"; _v="${_v#\'}"; export "$_k=$_v"; done < "$_envtmp"
+rm -f "$_envtmp"
 exec bun --bun run riptide:electron
