@@ -5,6 +5,13 @@ commit `392b260a` (PR #1179, "riptide-api starts without integration keys"). No 
 
 Fork: https://github.com/dyrtyData/humanlayer  ·  Upstream: https://github.com/humanlayer/humanlayer
 
+## Quick start (after the one-time setup in §0-§9)
+- **Open the app:** `~/Applications/HumanLayer Local.app` (create it once with `selfhost/make-app.sh`). It starts Docker, the containers, the services, the daemon and the window; closing the window stops everything again (data stays in Docker volumes). Log: `~/.humanlayer/logs/app-launcher.log`.
+- **From a terminal instead:** `selfhost/start-stack.sh` (foreground) and `selfhost/stop-stack.sh`. Run them from Terminal.app, not from inside a Claude Code/Codex session (§10).
+- **Survives reboots:** yes in the sense that opening the app brings everything back (containers have `restart: unless-stopped`; Postgres/MinIO use named volumes). There is no auto-start at login.
+- **Read an old thread as text (for agents):** `selfhost/hl-thread <session-or-task url|id>`; skill `local-humanlayer-metadata`.
+- **Back up / import cloud data:** §13. **Share with a collaborator:** §14.
+
 ## 0. Prerequisites
 - Docker Desktop (running), Bun (`brew install oven-sh/bun/bun`), Caddy (`brew install caddy`; do NOT run it as a brew service),
   Rust (only for building the desktop app).
@@ -172,3 +179,8 @@ Sessions refer to absolute `working_directory` paths from the original machine; 
 - macOS ships bash 3.2: `source <(grep ... .env)` silently loads NOTHING in a bash script (works in zsh). That is why Electron fell back to `http://localhost:3000`
   (the daemon/API still worked because their dev scripts use `bun --env-file`). Scripts here load `.env` with a `while read` loop instead.
 - Stop scripts must kill by working directory: the API/daemon run as `bun ... src/index.ts` with relative paths, so `pkill -f <repo path>` misses them and leaves ports (e.g. API 60159) busy.
+
+## 17. Tracking task artifacts in git (optional)
+Task artifacts live in `<project>/.humanlayer/tasks/<slug>/` (real files; new tasks start as symlinks into `~/.humanlayer/riptide/artifacts/<id>`). Many repos ignore that folder
+(`.gitignore` line `.humanlayer/tasks/`). To version/share them, remove that line (or add `!.humanlayer/tasks/`) in the repo, replace any symlink with a real copy
+(`rm l && cp -R "$(readlink l)" l`), then `git add .humanlayer/tasks && git commit`. Check the repo is private first: artifacts can contain internal plans. The database copy is the app's source of truth; the files are a snapshot unless the daemon re-syncs them.
