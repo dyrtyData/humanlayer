@@ -107,3 +107,13 @@ The Electron dev script does not load `.env` by itself (otherwise it opens `http
 Success looks like: `{"type":"daemon_ready"}`, `Host heartbeat processed`, `Electron main window opened`.
 Harmless: `CodexModelProbeError` (no Codex login); title-generation warnings "AI language model call failed" (set `ANTHROPIC_API_KEY` in `.env` to enable AI-generated task titles).
 Do not run `npx @humanlayer/cli daemon launch` — the published CLI points at the shut-down hosted service.
+
+## 10. Launch from a clean environment (important)
+Never start the stack from inside a Claude Code / Codex session shell: the daemon inherits `CLAUDECODE`, `CLAUDE_CODE_*`, `ANTHROPIC_*`, `OPENAI_*` and its
+"Claude Code" check (`claude -p hi --model haiku`) runs as a nested child of that session, reports "Claude needs you to sign in" although `claude auth status` says logged in,
+and the API may pick up stray provider keys. Use a script that unsets those and exports `.env` (example: `~/.humanlayer/start-stack.sh` — `unset` all `^(CLAUDE|ANTHROPIC|OPENAI)*` vars, `source .env`, `exec bun --bun run riptide:electron`),
+ideally from a normal Terminal.app window or launchd.
+
+## 11. Task creation "spins" at "Waiting for a task title"
+The composer waits for an AI-generated title. The API tries Anthropic (`ANTHROPIC_API_KEY`, alias haiku) and falls back to OpenAI. With neither key working the task never starts.
+Add a working `ANTHROPIC_API_KEY` to `.env` (`echo "ANTHROPIC_API_KEY=..." >> .env`, never commit) and restart.
