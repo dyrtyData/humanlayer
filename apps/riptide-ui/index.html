@@ -13,6 +13,15 @@
     <meta property="og:title" content="HumanLayer" />
     <meta property="og:description" content="HumanLayer — plan, delegate, and review work with your coding agents." />
     <script>
+      // selfhost fork: React 19 dev builds log every component render to the browser performance timeline and
+      // throw on oRPC client proxies passed as props ("Cannot convert object to primitive value"), which corrupts the
+      // render loop ("Should not already be working") and freezes the UI. React only does this when console.timeStamp
+      // exists, so hide it in dev. Production builds are unaffected.
+      if (location.hostname.endsWith('.localhost') || location.hostname === 'localhost') {
+        try { console.timeStamp = undefined } catch {}
+      }
+    </script>
+    <script>
       try {
         const storedTheme = localStorage.getItem('riptide-theme')
         const parsedTheme = storedTheme ? JSON.parse(storedTheme) : null
