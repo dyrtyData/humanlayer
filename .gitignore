@@ -98,6 +98,7 @@ logs/
 !apps/riptide-rpi-claude-plugin/**/scripts
 !apps/riptide-rpi-claude-plugin/**/scripts/**
 .env*
+!.env.example
 **/dist/*
 **/bin/*
 # The npm launcher for @humanlayer/cli is source, not build output

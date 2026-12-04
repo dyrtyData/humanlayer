@@ -34,7 +34,7 @@ VITE_PUBLIC_WORKOS_CLIENT_ID=<same value as WORKOS_CLIENT_ID>      # the browser
 WORKOS_REDIRECT_URI=https://cloud.main.localhost/auth/callback      # API refuses to start without it
 STAGE=selfhost                                                      # see "Gotchas": lifts the humanlayer.dev-only org rule
 ```
-(The README mentions `.env.example`; it does not exist in the repo.)
+(A template with these placeholders is in the repo: `cp .env.example .env`, then fill it in.)
 
 ## 3. Register the stack and start containers
 ```bash
