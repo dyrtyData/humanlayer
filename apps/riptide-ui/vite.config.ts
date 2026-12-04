@@ -54,7 +54,8 @@ const plugins: PluginOption[] = [
 		// channel pays its per-commit instrumentation cost (removed from dev-channel
 		// builds in 693128207 for exactly that reason).
 		name: 'disable-react-scan-in-release-builds',
-		apply: (_config, { command }) => command === 'build',
+		// selfhost fork: also stub it in the dev server (profiling showed it as the top JS cost; set HL_REACT_SCAN=1 to re-enable)
+		apply: (_config, { command }) => command === 'build' || process.env.HL_REACT_SCAN !== '1',
 		config: () => ({
 			resolve: {
 				alias: {
