@@ -239,3 +239,15 @@ selfhost/hl-artifacts install-hooks <repo>   # do it automatically: pre-commit =
 - **Collaborator setup:** clone the fork (`selfhost/` scripts), import the shared task once (§13) or let a session create it, then `hl-artifacts install-hooks <repo>`; after that `git pull` brings their changes into the app and `git commit` exports the app's changes.
 - **Tested 2026-12-06** on a scratch repo: new file import, edit + version row, app-side edit export, conflict detection, binary import to MinIO, pre-commit hook export. Test data removed afterwards.
 - First repo set up: `GS_AISafetyHackathon/esr-durability-docs` (copy folder `planning/`, hooks installed, `.hl-artifacts.json` created but not yet committed).
+
+## 25. Hand a whole task to someone else: `export-task.py` / `import-task.py`
+For one task (not a whole cloud org, see §13), with everything the app shows: the task, all sessions and their conversations, artifacts, artifact version history, comments and binary files.
+```bash
+python3 selfhost/export-task.py <task-id|slug> <out-dir>                    # from YOUR local HumanLayer; ends with a secret scan
+python3 selfhost/import-task.py <out-dir> --workdir /path/to/their/clone    # on THEIR machine, stack running; then Cmd+R
+```
+- The bundle is plain JSON (`bundle.json`, `task.json`, `sessions.json`, `events/`, `artifacts.json`, `artifact_versions.json`, `artifact_comments.json`, `files/`), safe to commit to a **private** repo.
+- The importer maps organization, user and host ids to the target machine, rewrites the working directory with `--workdir`, skips the exporter's empty drafts, uploads binaries to MinIO and adds the access (ACL) row. Ids are kept, so re-running only adds what's new; existing rows are not updated (use `hl-artifacts`, §24, for artifact content).
+- Comments and versions show the importer's user as author; conversation messages keep the original display name. Imported sessions are history only.
+- Tested 2026-12-06 with the ESR task (9 sessions, 2,600 events, 9 artifacts, 195 versions, 12 comments) imported under fresh ids into this machine, checked, then deleted.
+- Example with a step-by-step README for the colleague: `esr-durability-docs/humanlayer-task-export/` (github.com/dyrtyData/esr-durability-docs).
