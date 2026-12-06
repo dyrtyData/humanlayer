@@ -238,5 +238,5 @@ for (const f of names) {
 saveState()
 await db.close()
 console.log(cmd === 'status' ? (changed ? `${changed} file(s) differ` : 'in sync') : `${changed} file(s) ${cmd}ed${conflicts ? `, ${conflicts} conflict(s) skipped` : ''}`)
-if (cmd !== 'status' && changed) console.log(cmd === 'import' ? 'Reload the app window (Cmd+R) if it does not update by itself.' : `Now: git add ${relative(REPO, COPY_DIR)} && git commit`)
+if (cmd !== 'status' && changed) console.log(cmd === 'import' ? 'Reload the app window (Cmd+R) if it does not update by itself.' : `(the pre-commit hook stages these; run by hand: git add ${relative(REPO, COPY_DIR)} && git commit)`)
 process.exit(conflicts ? 2 : 0)

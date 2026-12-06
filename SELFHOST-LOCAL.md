@@ -11,6 +11,7 @@ Fork: https://github.com/dyrtyData/humanlayer  ·  Upstream: https://github.com/
 - **Survives reboots:** yes in the sense that opening the app brings everything back (containers have `restart: unless-stopped`; Postgres/MinIO use named volumes). There is no auto-start at login.
 - **Read an old thread as text (for agents):** `selfhost/hl-thread <session-or-task url|id>`; skill `local-humanlayer-metadata`.
 - **Back up / import cloud data:** §13. **Share with a collaborator:** §14.
+- **Share task artifacts with a collaborator through git:** `selfhost/hl-artifacts install-hooks <repo>` once per repo and person; after that `git commit` copies the app's artifacts into the repo and `git pull` loads the other person's changes into the app (§24).
 
 ## 0. Prerequisites
 - Docker Desktop (running), Bun (`brew install oven-sh/bun/bun`), Caddy (`brew install caddy`; do NOT run it as a brew service),
