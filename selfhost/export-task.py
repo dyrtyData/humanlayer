@@ -85,6 +85,32 @@ json.dump(meta, open(f'{OUT}/bundle.json', 'w'), indent=1)
 print(json.dumps(meta['counts']))
 print('working directories on this machine:', ', '.join(workdirs) or '(none)')
 
+
+def git(*a):
+    r = subprocess.run(['git', '-C', OUT, *a], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ''
+
+
+# a README for whoever receives the bundle (only if none exists: an existing one may have been edited by hand)
+tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'task-export-README.template.md')
+if not os.path.exists(OUT + '/README.md') and os.path.exists(tpl):
+    top = git('rev-parse', '--show-toplevel')
+    c = meta['counts']
+    subs = {
+        'TASK_NAME': task['name'], 'SLUG': task['slug'], 'DATE': time.strftime('%Y-%m-%d'),
+        'SRC_WORKDIR': (task.get('default_working_directory') or (workdirs[0] if workdirs else '<your working directory>')),
+        'REPO_URL': git('remote', 'get-url', 'origin') or '<URL of this repo>',
+        'REPO_NAME': os.path.basename(top) if top else '<repo-name>',
+        'BUNDLE_DIR': os.path.relpath(OUT, top) if top else os.path.basename(OUT),
+        'N_SESSIONS': c['sessions'], 'N_EVENTS': f"{c['conversation_events']:,}", 'N_ARTIFACTS': c['artifacts'],
+        'N_VERSIONS': c['artifact_versions'], 'N_COMMENTS': c['artifact_comments'], 'N_FILES': c['binary_files'],
+    }
+    text = open(tpl).read()
+    for k, v in subs.items():
+        text = text.replace('{{' + k + '}}', str(v))
+    open(OUT + '/README.md', 'w').write(text)
+    print('wrote README.md for the recipient (review it before committing)')
+
 # warn about anything that looks like a secret before the bundle is shared
 PAT = re.compile(r'(sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|sk_(?:live|test)_[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'
                  r'|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,})')

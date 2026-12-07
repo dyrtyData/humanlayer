@@ -251,3 +251,24 @@ python3 selfhost/import-task.py <out-dir> --workdir /path/to/their/clone    # on
 - Comments and versions show the importer's user as author; conversation messages keep the original display name. Imported sessions are history only.
 - Tested 2026-12-06 with the ESR task (9 sessions, 2,600 events, 9 artifacts, 195 versions, 12 comments) imported under fresh ids into this machine, checked, then deleted.
 - Example with a step-by-step README for the colleague: `esr-durability-docs/humanlayer-task-export/` (github.com/dyrtyData/esr-durability-docs).
+
+## 26. Playbook: share any task with a colleague (via a private GitHub repo)
+Works for any task, not just ESR. The colleague needs his **own** local HumanLayer with **his own** WorkOS staging project (never share your WorkOS API key: it is an admin secret, and a shared project would not link the two local databases anyway).
+
+**You (the exporter):**
+1. Pick the repo the task works in, or make a **private** one. The export contains full conversations.
+2. Find the task slug: `docker exec -i devstk-main-postgres-1 psql -U postgres -d electric -c "select slug, name from tasks order by created_at desc"`.
+3. Export into the repo (writes the bundle, runs a secret scan, writes a recipient `README.md` from `selfhost/task-export-README.template.md` if none exists):
+   ```bash
+   python3 selfhost/export-task.py <slug> <repo>/humanlayer-task-export
+   ```
+4. Read the scan output. A hit is usually a false positive in a conversation, but check. Fix real secrets before committing. If the global gitleaks hook blocks the commit on a false positive, add the fingerprint to `<repo>/.gitleaksignore` (fingerprints include line numbers, so re-export means re-check).
+5. Optional, for two-way artifact sync: add `<repo>/.hl-artifacts.json` (`{"dir":"planning","taskSlug":"<slug>"}`) and run `selfhost/hl-artifacts install-hooks <repo>` (§24). Tell the colleague to do the same in his clone.
+6. Check the repo is not ignoring the bundle (`git status`), commit, push. Add him as a collaborator on the private repo.
+7. Send him the repo link and "follow `humanlayer-task-export/README.md`".
+
+**Him:** local stack up (§2 to §9, with his own WorkOS), clone the repo, run the `import-task.py ... --workdir <his clone>` line from the README, Cmd+R.
+
+**Keeping in sync later:** artifacts through git with `hl-artifacts` (§24); new threads by re-exporting (step 3), committing, and the other re-running the import (adds only what is new). Do not edit the README by hand unless needed: it is only generated when missing.
+
+**Moving to a shared server later:** both sign in to one WorkOS org (invite him as a user), each imports their own export so authorship comes out right. Not tested against a remote server yet.
