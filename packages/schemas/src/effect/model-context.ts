@@ -2,7 +2,10 @@ import type { CodingAgent } from '../../coding-agent/coding-agent'
 
 export const MODEL_CONTEXT_WINDOW_OVERRIDES = {
 	codex: {
+		'gpt-6.2-sol': 258_400,
+		'gpt-6.2-astra': 258_400,
 		'gpt-6.1-sol': 258_400,
+		'gpt-6.1-terra': 258_400,
 		'gpt-6-astra': 258_400,
 		'gpt-6-sol': 258_400,
 		'gpt-6-luna': 258_400,

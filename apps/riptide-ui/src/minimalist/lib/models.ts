@@ -143,6 +143,8 @@ const FEATURED_MODELS = new Set([
 	'opus-5-5',
 	'sonnet-5-5',
 	'haiku-5-5',
+	'gpt-6-2-sol',
+	'gpt-6-2-astra',
 	'gpt-6-1-sol',
 	'gpt-6-1-luna',
 	'gpt-6-astra',
