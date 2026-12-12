@@ -109,6 +109,7 @@ const CODEX_ALL: CodexReasoningLevel[] = ['low', 'medium', 'high', 'xhigh']
 const CODEX_WITH_MAX: CodexReasoningLevel[] = [...CODEX_ALL, 'max']
 
 const CODEX_REASONING_MODELS = [
+	'gpt-6.3-astra',
 	'gpt-6.2-sol',
 	'gpt-6.2-astra',
 	'gpt-6.1-sol',
@@ -128,6 +129,7 @@ type CodexReasoningModel = typeof CodexReasoningModel.Type
 
 /** Reasoning levels available per Codex model id. Models absent from this map don't support reasoning selection. */
 export const CODEX_REASONING_LEVELS_BY_MODEL: Record<CodexReasoningModel, CodexReasoningLevel[]> = {
+	'gpt-6.3-astra': CODEX_WITH_MAX,
 	'gpt-6.2-sol': CODEX_WITH_MAX,
 	'gpt-6.2-astra': CODEX_WITH_MAX,
 	'gpt-6.1-sol': CODEX_WITH_MAX,
@@ -150,6 +152,7 @@ export const CODEX_REASONING_LEVELS_BY_MODEL: Record<CodexReasoningModel, CodexR
  * Codex models exposed by Riptide rather than claiming that CodeLayer and Fold share one policy.
  */
 const FOLD_CODEX_REASONING_MODELS = [
+	'gpt-6.3-astra',
 	'gpt-6.2-sol',
 	'gpt-6.2-astra',
 	'gpt-6.1-sol',
@@ -168,6 +171,7 @@ const FoldCodexReasoningModel = Schema.Literals(FOLD_CODEX_REASONING_MODELS)
 type FoldCodexReasoningModel = typeof FoldCodexReasoningModel.Type
 
 export const FOLD_CODEX_REASONING_LEVELS_BY_MODEL: Record<FoldCodexReasoningModel, CodexReasoningLevel[]> = {
+	'gpt-6.3-astra': CODEX_WITH_MAX,
 	'gpt-6.2-sol': CODEX_WITH_MAX,
 	'gpt-6.2-astra': CODEX_WITH_MAX,
 	'gpt-6.1-sol': CODEX_WITH_MAX,

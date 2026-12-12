@@ -5,6 +5,7 @@ type RiptideProviderType = ProviderType | 'firepass'
 
 const CODEX_RESEARCH_MODEL_ID = 'gpt-5.6-terra'
 const CODEX_MODELS_WITH_TERRA_RESEARCH = new Set([
+	'gpt-6.3-astra',
 	'gpt-6.2-sol',
 	'gpt-6.2-astra',
 	'gpt-6.1-sol',

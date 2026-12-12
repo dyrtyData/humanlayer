@@ -135,7 +135,7 @@ describe('createModelRegistry with a host catalog', () => {
 
 	test('Codex keeps the backend order and the bundled versions the backend dropped', () => {
 		const offered = values(hostModels.optionsFor({ agent: 'codelayer', provider: 'codex' }))
-		expect(offered.slice(0, 3)).toEqual(['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol'])
+		expect(offered.slice(0, 3)).toEqual(['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.2-astra'])
 		expect(offered).not.toContain('codex-auto-review')
 		expect(offered.slice(-2)).toEqual(['gpt-5.4', 'gpt-5.4-mini'])
 	})
@@ -159,7 +159,7 @@ describe('createModelRegistry with a host catalog', () => {
 				'codex',
 			),
 		)
-		expect(merged.slice(0, 5)).toEqual(['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-6-astra'])
+		expect(merged.slice(0, 5)).toEqual(['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6.1-terra'])
 		expect(merged).toContain('gpt-5.6-terra')
 		expect(merged.slice(-2)).toEqual(['gpt-5.4', 'gpt-5.4-mini'])
 	})
